@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motherson – Group 4 · Checking In: Did You Meet Your Deadline?</title>
+<style>
+  :root{
+    --blue:#1a5276; --blue-l:#d6eaf8; --green:#1e8449; --green-l:#d5f5e3;
+    --red:#c0392b; --red-l:#fadbd8; --orange:#ca6f1e; --orange-l:#fdebd0;
+    --grey:#f4f6f7; --dark:#212f3c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif; background:#eef2f5; color:var(--dark); line-height:1.55;}
+  header{background:linear-gradient(135deg,#1a5276,#2e86c1); color:#fff; padding:24px 20px; text-align:center;}
+  header h1{font-size:1.6em;}
+  header p{opacity:.9; margin-top:6px;}
+  nav{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; background:#fff; padding:10px; position:sticky; top:0; z-index:10; box-shadow:0 2px 6px rgba(0,0,0,.12);}
+  nav button{border:none; background:var(--grey); padding:8px 14px; border-radius:20px; cursor:pointer; font-size:.9em; font-weight:600; color:var(--dark);}
+  nav button.active{background:var(--blue); color:#fff;}
+  main{max-width:880px; margin:0 auto; padding:20px;}
+  section{display:none; background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,.08); animation:fade .3s;}
+  section.visible{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  h2{color:var(--blue); margin-bottom:4px;}
+  .time{display:inline-block; background:var(--orange-l); color:var(--orange); font-size:.8em; font-weight:700; padding:2px 10px; border-radius:12px; margin-bottom:14px;}
+  .box{background:var(--grey); border-left:4px solid var(--blue); padding:14px 16px; border-radius:0 8px 8px 0; margin:14px 0;}
+  .card{background:var(--blue-l); border-radius:10px; padding:14px 16px; margin:10px 0;}
+  .card b{color:var(--blue);}
+  button.action{background:var(--blue); color:#fff; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:600; margin-top:8px;}
+  button.action:hover{background:#154360;}
+  .reveal{display:none; margin-top:10px; background:var(--green-l); padding:10px 14px; border-radius:8px;}
+  .reveal.shown{display:block;}
+  .opt{display:block; width:100%; text-align:left; margin:6px 0; padding:10px 14px; border-radius:8px; border:2px solid #d5dbdb; background:#fff; cursor:pointer; font-size:1em;}
+  .opt:hover{border-color:var(--blue);}
+  .opt.correct{background:var(--green-l); border-color:var(--green);}
+  .opt.wrong{background:var(--red-l); border-color:var(--red);}
+  .gap input, .gap select{padding:6px 10px; border:2px solid #d5dbdb; border-radius:6px; font-size:1em; margin:0 4px;}
+  .gap input.ok, .gap select.ok{border-color:var(--green); background:var(--green-l);}
+  .gap input.no, .gap select.no{border-color:var(--red); background:var(--red-l);}
+  .match-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0;}
+  .match-item{padding:12px; border-radius:8px; border:2px solid #d5dbdb; background:#fff; cursor:pointer; text-align:center; font-weight:600;}
+  .match-item.sel{border-color:var(--orange); background:var(--orange-l);}
+  .match-item.done{border-color:var(--green); background:var(--green-l); cursor:default;}
+  .match-item.shake{animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  table{width:100%; border-collapse:collapse; margin:12px 0;}
+  th,td{border:1px solid #d5dbdb; padding:8px 10px; text-align:left;}
+  th{background:var(--blue-l); color:var(--blue);}
+  .tag{display:inline-block; font-size:.75em; font-weight:700; padding:2px 8px; border-radius:10px; margin-right:6px;}
+  .tag.g{background:var(--green-l); color:var(--green);}
+  .tag.b{background:var(--blue-l); color:var(--blue);}
+  .tag.o{background:var(--orange-l); color:var(--orange);}
+  .tag.r{background:var(--red-l); color:var(--red);}
+  .score{font-size:1.2em; font-weight:700; color:var(--blue); margin-top:14px;}
+  .transcript{display:none; background:#fdfefe; border:1px dashed #aab7b8; padding:16px; border-radius:8px; margin-top:10px; font-size:.95em;}
+  .transcript.shown{display:block;}
+  .transcript p{margin:6px 0;}
+  .role{border-radius:10px; padding:14px; margin:10px 0; border:2px solid;}
+  .nextprev{display:flex; justify-content:space-between; margin-top:20px;}
+  footer{text-align:center; padding:18px; color:#7b8a8b; font-size:.85em;}
+  svg text{font-family:'Segoe UI',Arial,sans-serif;}
+  .say{background:#fff; border:2px solid var(--blue); color:var(--blue); border-radius:50%; width:34px; height:34px; cursor:pointer; font-size:1em; vertical-align:middle; margin-left:8px;}
+  .say:hover{background:var(--blue-l);}
+  .say.playing{background:var(--blue); color:#fff;}
+  .flash{perspective:1000px; cursor:pointer; margin:12px 0; min-height:170px;}
+  .flash-inner{position:relative; width:100%; min-height:170px; transition:transform .5s; transform-style:preserve-3d;}
+  .flash.flipped .flash-inner{transform:rotateY(180deg);}
+  .flash-front,.flash-back{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:12px; padding:18px; display:flex; flex-direction:column; justify-content:center;}
+  .flash-front{background:var(--red-l); border:2px solid var(--red);}
+  .flash-front .label{font-size:.75em; font-weight:700; color:var(--red); margin-bottom:8px;}
+  .flash-front p{font-size:1.1em; font-weight:600;}
+  .flash-back{background:var(--green-l); border:2px solid var(--green); transform:rotateY(180deg);}
+  .flash-back .label{font-size:.75em; font-weight:700; color:var(--green); margin-bottom:6px;}
+  .flash-back .fix{font-weight:700; margin-bottom:6px;}
+  .flash-back .why{font-size:.92em;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Checking In: Did You Meet Your Deadline? 📋✅</h1>
+  <p>Motherson · Group 4 · Elementary 2 · 60 minutes</p>
+</header>
+
+<nav id="nav">
+  <button data-s="s1" class="active">1. Warm-up</button>
+  <button data-s="s2">2. Vocabulary</button>
+  <button data-s="s3">3. Phrasal Verbs</button>
+  <button data-s="s4">4. Idioms</button>
+  <button data-s="s4b">5. Find the Mistake</button>
+  <button data-s="s5">6. Listening</button>
+  <button data-s="s6">7. Grammar</button>
+  <button data-s="s7">8. Role-play</button>
+  <button data-s="s8">9. Wrap-up Quiz</button>
+</nav>
+
+<main>
+
+<!-- ============ 1. WARM-UP ============ -->
+<section id="s1" class="visible">
+  <h2>1 · Warm-up: Review of last class</h2>
+  <span class="time">⏱ 10 min</span>
+  <div class="box">Last class we learned verbs for plans: <b>estimate costs, arrange a meeting, forecast sales, keep to a deadline, prepare a report / a budget, meet a deadline</b>. We used <b>be going to</b> and the <b>present continuous</b> to talk about future plans.</div>
+
+  <h3 style="color:var(--blue);">A · Quick quiz</h3>
+  <div id="warmQuiz"></div>
+  <div class="score" id="warmScore"></div>
+
+  <h3 style="color:var(--blue); margin-top:18px;">B · Complete the dialogue</h3>
+  <p style="font-size:.9em; color:#7b8a8b;">José and Lourdes are talking on Monday morning about their plans for the week:</p>
+  <p class="gap"><b>Lourdes:</b> Hi José! What are your plans for this week?</p>
+  <p class="gap"><b>José:</b> Well, I
+    <select data-a="'m going to"><option></option><option>'m going to</option><option>is going to</option><option>are going to</option></select> meet with a new supplier on Monday.</p>
+  <p class="gap"><b>Lourdes:</b> Great! Are you also going to
+    <select data-a="estimate"><option></option><option>estimate</option><option>forecast</option><option>arrange</option></select> the costs for the new parts?</p>
+  <p class="gap"><b>José:</b> Yes! And I
+    <select data-a="'m preparing"><option></option><option>'m preparing</option><option>prepares</option><option>prepared</option></select> a short report for Friday.</p>
+  <p class="gap"><b>Lourdes:</b> Perfect. I
+    <select data-a="'m arranging"><option></option><option>'m arranging</option><option>arrange</option><option>arranged</option></select> a meeting with the training team too.</p>
+  <p class="gap"><b>José:</b> Sounds good. Let's make sure we
+    <select data-a="meet"><option></option><option>meet</option><option>keep</option><option>forecast</option></select> the deadline this time!</p>
+  <button class="action" onclick="checkGaps('s1')">Check answers ✓</button>
+
+  <h3 style="color:var(--blue); margin-top:18px;">C · Speak! Use the word</h3>
+  <div class="card"><b>🎲 Click and answer using the word/phrase in capitals</b>
+    <p id="warmQ" style="margin-top:8px; font-size:1.1em;">Click the button to start!</p>
+    <button class="action" onclick="nextWarm()">Next question ➜</button>
+  </div>
+</section>
+
+<!-- ============ 2. VOCABULARY ============ -->
+<section id="s2">
+  <h2>2 · Vocabulary: Checking on Your Plans</h2>
+  <span class="time">⏱ 10 min</span>
+  <div class="box">After you make a plan, you need to check on it! Here are 4 new expressions for that.</div>
+
+  <div class="card"><b>1. send a reminder</b> — to send a message to help someone remember something<br>
+  <i>"I <b>sent a reminder</b> to the supplier about the delivery date."</i> <span class="tag b">José</span>
+  <button class="say" data-say="Send a reminder. I sent a reminder to the supplier about the delivery date.">🔊</button></div>
+  <div class="card"><b>2. update the team</b> — to give the team new information<br>
+  <i>"Lourdes <b>updated the team</b> about the new training schedule."</i> <span class="tag o">Lourdes</span>
+  <button class="say" data-say="Update the team. Lourdes updated the team about the new training schedule.">🔊</button></div>
+  <div class="card"><b>3. finish on time</b> — to complete something before or at the deadline<br>
+  <i>"We <b>finished</b> the report <b>on time</b>."</i>
+  <button class="say" data-say="Finish on time. We finished the report on time.">🔊</button></div>
+  <div class="card"><b>4. check the status</b> — to find out how something is going<br>
+  <i>"Can you <b>check the status</b> of the order, please?"</i>
+  <button class="say" data-say="Check the status. Can you check the status of the order, please?">🔊</button></div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">A · Match the halves</h3>
+  <p>Click one item on the left, then its partner on the right.</p>
+  <div class="match-grid" id="matchVocab"></div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">B · Complete the sentences (past simple)</h3>
+  <p class="gap">1. Yesterday, I <input data-a="sent" size="6"> a reminder to the supplier.</p>
+  <p class="gap">2. Lourdes <input data-a="updated" size="9"> the team about the new schedule.</p>
+  <p class="gap">3. We <input data-a="finished" size="9"> the report on time.</p>
+  <p class="gap">4. José <input data-a="checked" size="9"> the status of the order this morning.</p>
+  <button class="action" onclick="checkGaps('s2')">Check answers ✓</button>
+</section>
+
+<!-- ============ 3. PHRASAL VERBS ============ -->
+<section id="s3">
+  <h2>3 · Phrasal Verbs</h2>
+  <span class="time">⏱ 8 min</span>
+
+  <div class="card"><b>1. follow up (on something)</b> — to check progress or do something more about a task<br>
+  <i>"I'm going to <b>follow up on</b> the order tomorrow."</i>
+  <button class="say" data-say="Follow up on. I'm going to follow up on the order tomorrow.">🔊</button></div>
+  <div class="card"><b>2. catch up (on something)</b> — to do things you didn't have time for before<br>
+  <i>"I need to <b>catch up on</b> my emails this afternoon."</i>
+  <button class="say" data-say="Catch up on. I need to catch up on my emails this afternoon.">🔊</button></div>
+  <div class="card"><b>3. carry on (with something)</b> — to continue doing something<br>
+  <i>"Please <b>carry on with</b> the report — I'll call you back."</i>
+  <button class="say" data-say="Carry on with. Please carry on with the report, I'll call you back.">🔊</button></div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">Choose the correct phrasal verb</h3>
+  <div id="pvQuiz"></div>
+</section>
+
+<!-- ============ 4. IDIOMS ============ -->
+<section id="s4">
+  <h2>4 · Idioms</h2>
+  <span class="time">⏱ 5 min</span>
+
+  <div class="card"><b>💬 to be on track</b> — everything is going as planned<br>
+  <i>"We're <b>on track</b> to finish the report by Friday."</i>
+  <button class="say" data-say="To be on track. We're on track to finish the report by Friday.">🔊</button></div>
+  <div class="card"><b>⏳ to run out of time</b> — to not have enough time left<br>
+  <i>"I <b>ran out of time</b>, so I didn't finish the budget."</i>
+  <button class="say" data-say="To run out of time. I ran out of time, so I didn't finish the budget.">🔊</button></div>
+
+  <div class="box"><b>Talk:</b> Are you on track with your tasks this week? Has it ever happened to you that you ran out of time for something at work? What happened?</div>
+
+  <h3 style="color:var(--blue);">Quick check</h3>
+  <div id="idQuiz"></div>
+</section>
+
+<!-- ============ 5. FIND THE MISTAKE ============ -->
+<section id="s4b">
+  <h2>5 · Find the Mistake 🔍</h2>
+  <span class="time">⏱ 7 min</span>
+  <div class="box">Each card has a sentence with <b>one mistake</b> from today's vocabulary, phrasal verbs, idioms, or past simple. First, say what the mistake is and correct it. Then <b>click the card</b> to check!</div>
+  <div id="flashCards"></div>
+  <div class="box" style="border-left-color:var(--orange);"><b>👩‍🏫 Tip:</b> Students take turns. One point for finding the mistake + one point for the correct version. Don't flip the card until they try!</div>
+</section>
+
+<!-- ============ 6. LISTENING ============ -->
+<section id="s5">
+  <h2>6 · Listening: The Monday Catch-up</h2>
+  <span class="time">⏱ 12 min</span>
+  <div class="box"><b>Situation:</b> It's Monday. Last week, Anna said she was going to prepare a budget, and David said he was going to estimate costs for a new supplier contract. Now they are checking in: did they do it?<br><br>
+  <b>Before listening:</b> What do you think happened? Did Anna and David finish their tasks?</div>
+
+  <div class="card" style="text-align:center;">
+    <b>🎧 Listen to the conversation</b><br>
+    <button class="action" onclick="playMeeting()">🔊 Play the conversation</button>
+  </div>
+
+  <button class="action" onclick="toggleTranscript()">👩‍🏫 Show / hide transcript (teacher)</button>
+  <div class="transcript" id="transcript">
+    <p><b>Anna:</b> Hi David! How was your week? Last time, you said you were going to estimate the costs for the new supplier contract.</p>
+    <p><b>David:</b> Hi Anna! Yes, I finished that on Friday. I sent the report to the finance team.</p>
+    <p><b>Anna:</b> That's great! Did you meet with them too?</p>
+    <p><b>David:</b> Yes, we met on Thursday afternoon. The meeting went well — we're on track for the deadline.</p>
+    <p><b>Anna:</b> Perfect. And remember, I said I was preparing the budget for next quarter?</p>
+    <p><b>David:</b> Yes, how did it go?</p>
+    <p><b>Anna:</b> I prepared the first part, but I ran out of time to check all the numbers. I'll finish it tomorrow morning.</p>
+    <p><b>David:</b> No problem. Do you want me to follow up on the schedule with the team?</p>
+    <p><b>Anna:</b> Yes, please. And can you also catch up with Lourdes in HR about the training budget?</p>
+    <p><b>David:</b> Sure, I'll do that this afternoon.</p>
+    <p><b>Anna:</b> Thanks! I think we're in good shape for this month.</p>
+  </div>
+
+  <h3 style="margin-top:18px; color:var(--blue);">Comprehension questions</h3>
+  <div id="listQuiz"></div>
+
+  <div class="box" style="border-left-color:var(--green);"><b>After listening (speaking):</b> Does this happen in your job — checking on Monday if you did what you planned last week? Tell us about a "Monday check-in" you have.</div>
+</section>
+
+<!-- ============ 7. GRAMMAR ============ -->
+<section id="s6">
+  <h2>7 · Grammar for Work</h2>
+  <span class="time">⏱ 12 min</span>
+
+  <h3 style="color:var(--blue);">Part A · Past Simple: regular verbs (-ed) <span class="tag b">José</span></h3>
+  <div class="box">To talk about what happened in the past, we use the <b>Past Simple</b>. Many verbs just add <b>-ed</b>:<br>
+  <i>arrange ➜ <b>arranged</b> &nbsp;·&nbsp; prepare ➜ <b>prepared</b> &nbsp;·&nbsp; finish ➜ <b>finished</b> &nbsp;·&nbsp; update ➜ <b>updated</b> &nbsp;·&nbsp; follow ➜ <b>followed</b> &nbsp;·&nbsp; check ➜ <b>checked</b></i></div>
+
+  <p><b>Complete the sentences with the past simple:</b></p>
+  <div id="pastRegEx">
+    <p class="gap">1. Yesterday, José <input data-a="arranged" size="10"> (arrange) a meeting with a new supplier.</p>
+    <p class="gap">2. Lourdes <input data-a="prepared" size="10"> (prepare) the training schedule last week.</p>
+    <p class="gap">3. The team <input data-a="finished" size="10"> (finish) the monthly report on time.</p>
+    <p class="gap">4. I <input data-a="checked" size="10"> (check) the status of the order this morning.</p>
+  </div>
+  <button class="action" onclick="checkGaps('s6','gA')">Check Part A ✓</button>
+
+  <h3 style="color:var(--blue); margin-top:24px;">Part B · Past Simple: irregular verbs <span class="tag o">Lourdes</span></h3>
+  <div class="box">Some verbs are <b>irregular</b> — they don't add -ed. You need to learn these:<br>
+  <i>send ➜ <b>sent</b> &nbsp;·&nbsp; meet ➜ <b>met</b> &nbsp;·&nbsp; keep ➜ <b>kept</b> &nbsp;·&nbsp; do ➜ <b>did</b> &nbsp;·&nbsp; run ➜ <b>ran</b></i></div>
+
+  <p><b>Complete the sentences with the past simple:</b></p>
+  <div id="pastIrrEx">
+    <p class="gap">1. David <input data-a="sent" size="8"> (send) the report on Friday.</p>
+    <p class="gap">2. We <input data-a="met" size="8"> (meet) the deadline last month.</p>
+    <p class="gap">3. The team <input data-a="kept" size="8"> (keep) to the budget this quarter.</p>
+    <p class="gap">4. I <input data-a="did" size="8"> (do) the cost estimate yesterday afternoon.</p>
+  </div>
+  <button class="action" onclick="checkGaps('s6','gB')">Check Part B ✓</button>
+
+  <div class="box" style="border-left-color:var(--green); margin-top:18px;"><b>Your turn (speaking):</b><br>
+  · <b>José:</b> Tell us 2 things you did at work yesterday or last week. Use the past simple.<br>
+  · <b>Lourdes:</b> Did you meet a deadline this month? What happened? Use the past simple.</div>
+</section>
+
+<!-- ============ 8. ROLE-PLAY ============ -->
+<section id="s7">
+  <h2>8 · Role-play: The Monday Morning Catch-up</h2>
+  <span class="time">⏱ 12 min</span>
+  <div class="box"><b>Situation:</b> It's Monday morning at Motherson. Last Friday, José and Lourdes each wrote 3 things on their "to-do" list (remember the sticky note from last class?). Now it's time to check in — what happened? Take turns: tell your partner about your 3 tasks, then ask about theirs!</div>
+
+  <div class="role" style="border-color:var(--green); background:var(--green-l);">
+    <b>🛒 José – Purchasing</b><br>
+    Last Friday you planned to: <br>
+    1. Arrange a meeting with a new supplier — ✅ you did it, on Monday at 10am.<br>
+    2. Estimate the costs for new brake parts — ✅ you finished it and sent the report.<br>
+    3. Send a reminder about a delayed order — ❌ you ran out of time, you'll do it today.<br>
+    Tell Lourdes what happened with each task. Then ask her about her week.
+  </div>
+  <div class="role" style="border-color:var(--orange); background:var(--orange-l);">
+    <b>👥 Lourdes – Human Resources</b><br>
+    Last Friday you planned to: <br>
+    1. Prepare a training schedule — ✅ you finished it on time.<br>
+    2. Update the team about new safety rules — ✅ you did it on Friday afternoon.<br>
+    3. Meet with a new candidate — ❌ the meeting was moved to Wednesday.<br>
+    Tell José what happened with each task. Then ask him about his week.
+  </div>
+
+  <div class="card"><b>Useful phrases for the conversation</b><br>
+  · Did you...? / How did it go?<br>
+  · Yes, I did. I finished it on Friday.<br>
+  · No, I didn't have time. I ran out of time.<br>
+  · I'm on track for...<br>
+  · I'm going to follow up on... / catch up on...<br>
+  · Let's carry on with...</div>
+
+  <div class="box" style="border-left-color:var(--orange);"><b>👩‍🏫 Tip:</b> With 2 students, this works as a real pair conversation. Encourage them to react naturally — "Great!", "Oh no!", "That's good news!" — and ask at least one follow-up question for each task.</div>
+</section>
+
+<!-- ============ 9. WRAP-UP ============ -->
+<section id="s8">
+  <h2>9 · Wrap-up Quiz</h2>
+  <span class="time">⏱ 8 min</span>
+  <div class="box">Let's review everything from today (and a bit from last class). Choose the correct answer!</div>
+  <div id="wrapQuiz"></div>
+  <div class="score" id="wrapScore"></div>
+  <div class="box" style="border-left-color:var(--green); margin-top:16px;"><b>Final questions (speaking):</b><br>
+  1. What is one thing you did last week that you're happy about?<br>
+  2. José: Are you on track with your tasks this week?<br>
+  3. Lourdes: Tell us about something you need to follow up on.<br>
+  4. What does "I ran out of time" mean? Give an example from your own week.</div>
+</section>
+
+</main>
+
+<footer>Made for Motherson Group 4 · Fridays 15:00–16:00</footer>
+
+<script>
+/* ---------- Navigation ---------- */
+const navBtns = document.querySelectorAll('#nav button');
+navBtns.forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('visible'));
+  navBtns.forEach(x => x.classList.remove('active'));
+  document.getElementById(b.dataset.s).classList.add('visible');
+  b.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}));
+
+/* ---------- Warm-up ---------- */
+const warmQs = [
+  "What are you going to do this week? Use ESTIMATE, ARRANGE, or PREPARE.",
+  "Tell us about a meeting you are going to have this week. When is it?",
+  "What is something you need to FORECAST in your job (sales, demand, costs)?",
+  "Tell us about a DEADLINE you have this month. Are you going to MEET it?",
+  "Right now, what is your company PREPARING for next month?",
+  "What is something you ARRANGE every week at work?",
+  "Tell us about a budget you ESTIMATE or REVIEW at work.",
+  "Is there something you need to KEEP TO this week (a deadline, a budget, a schedule)?",
+  "What are you doing this afternoon? Use the present continuous.",
+  "Tell us about a plan for next month. Use BE GOING TO."
+];
+let wi = -1;
+function nextWarm(){
+  wi = (wi + 1) % warmQs.length;
+  document.getElementById('warmQ').textContent = "💬 " + warmQs[wi];
+}
+
+/* ---------- Text-to-speech (🔊 buttons) ---------- */
+let enVoice = null;
+function pickVoice(){
+  const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  enVoice = vs.find(v => v.lang === 'en-US') || vs.find(v => v.lang.startsWith('en')) || null;
+}
+if(window.speechSynthesis){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+document.querySelectorAll('.say').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if(!window.speechSynthesis){ alert('Sorry, this browser does not support speech.'); return; }
+    speechSynthesis.cancel();
+    document.querySelectorAll('.say.playing').forEach(b => b.classList.remove('playing'));
+    const u = new SpeechSynthesisUtterance(btn.dataset.say);
+    u.lang = 'en-US';
+    if(enVoice) u.voice = enVoice;
+    u.rate = 0.9;
+    btn.classList.add('playing');
+    u.onend = () => btn.classList.remove('playing');
+    u.onerror = () => btn.classList.remove('playing');
+    speechSynthesis.speak(u);
+  });
+});
+
+/* ---------- Listening: play the whole conversation ---------- */
+const meetingScript = "Anna: Hi David! How was your week? Last time, you said you were going to estimate the costs for the new supplier contract. " +
+  "David: Hi Anna! Yes, I finished that on Friday. I sent the report to the finance team. " +
+  "Anna: That's great! Did you meet with them too? " +
+  "David: Yes, we met on Thursday afternoon. The meeting went well. We're on track for the deadline. " +
+  "Anna: Perfect. And remember, I said I was preparing the budget for next quarter? " +
+  "David: Yes, how did it go? " +
+  "Anna: I prepared the first part, but I ran out of time to check all the numbers. I'll finish it tomorrow morning. " +
+  "David: No problem. Do you want me to follow up on the schedule with the team? " +
+  "Anna: Yes, please. And can you also catch up with Lourdes in HR about the training budget? " +
+  "David: Sure, I'll do that this afternoon. " +
+  "Anna: Thanks! I think we're in good shape for this month.";
+function playMeeting(){
+  if(!window.speechSynthesis){ alert('Sorry, this browser does not support speech.'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(meetingScript);
+  u.lang = 'en-US';
+  if(enVoice) u.voice = enVoice;
+  u.rate = 0.92;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Find the Mistake flashcards ---------- */
+const mistakes = [
+  {bad:"I send the report yesterday.",
+   fix:"I sent the report yesterday.",
+   why:"The past simple of SEND is irregular: sent (not 'sended')."},
+  {bad:"We meet the deadline last Friday.",
+   fix:"We met the deadline last Friday.",
+   why:"The past simple of MEET is irregular: met."},
+  {bad:"She prepare a budget last week.",
+   fix:"She prepared a budget last week.",
+   why:"Regular verbs add -ED in the past simple: prepare ➜ prepared."},
+  {bad:"I follow up on the email this morning.",
+   fix:"I followed up on the email this morning.",
+   why:"'This morning' is finished, so we need the past simple: follow ➜ followed."},
+  {bad:"We are on the track for the deadline.",
+   fix:"We are on track for the deadline.",
+   why:"The expression is ON TRACK — no 'the'."},
+  {bad:"I run out of time to finish the report yesterday.",
+   fix:"I ran out of time to finish the report yesterday.",
+   why:"'Yesterday' needs the past simple, and RUN is irregular: ran."},
+  {bad:"Can you catch up with on Lourdes today?",
+   fix:"Can you catch up with Lourdes today?",
+   why:"CATCH UP WITH someone — no extra 'on' needed."}
+];
+const fc = document.getElementById('flashCards');
+mistakes.forEach((m,i)=>{
+  const card = document.createElement('div');
+  card.className = 'flash';
+  card.innerHTML =
+    '<div class="flash-inner">' +
+      '<div class="flash-front"><div class="label">❌ CARD ' + (i+1) + ' — Find the mistake, then click to flip</div><p>"' + m.bad + '"</p></div>' +
+      '<div class="flash-back"><div class="label">✅ CORRECT VERSION</div><div class="fix">"' + m.fix + '"</div><div class="why">' + m.why + '</div></div>' +
+    '</div>';
+  card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+  fc.appendChild(card);
+});
+
+/* ---------- Transcript toggle ---------- */
+function toggleTranscript(){
+  document.getElementById('transcript').classList.toggle('shown');
+}
+
+/* ---------- Generic reveal toggle ---------- */
+function toggleReveal(btn){
+  const r = btn.nextElementSibling;
+  if(r) r.classList.toggle('shown');
+}
+
+/* ---------- Matching (vocabulary) ---------- */
+const pairs = [
+  ["send","a reminder"],
+  ["update","the team"],
+  ["finish","on time"],
+  ["check","the status"]
+];
+const left = pairs.map((p,i)=>({t:p[0], k:i}));
+const right = pairs.map((p,i)=>({t:p[1], k:i})).sort(()=>Math.random()-.5);
+const grid = document.getElementById('matchVocab');
+let sel = null;
+function makeItem(o, side){
+  const d = document.createElement('div');
+  d.className = 'match-item';
+  d.textContent = o.t;
+  d.dataset.k = o.k; d.dataset.side = side;
+  d.addEventListener('click', ()=>{
+    if(d.classList.contains('done')) return;
+    if(!sel){ sel = d; d.classList.add('sel'); return; }
+    if(sel === d){ d.classList.remove('sel'); sel = null; return; }
+    if(sel.dataset.side === d.dataset.side){ sel.classList.remove('sel'); sel = d; d.classList.add('sel'); return; }
+    if(sel.dataset.k === d.dataset.k){
+      sel.classList.remove('sel'); sel.classList.add('done'); d.classList.add('done');
+    } else {
+      d.classList.add('shake'); sel.classList.add('shake');
+      const a = sel;
+      setTimeout(()=>{ d.classList.remove('shake'); a.classList.remove('shake','sel'); }, 350);
+    }
+    sel = null;
+  });
+  return d;
+}
+for(let i=0;i<4;i++){ grid.appendChild(makeItem(left[i],'L')); grid.appendChild(makeItem(right[i],'R')); }
+
+/* ---------- Gap checking ---------- */
+function norm(s){ return s.trim().toLowerCase().replace(/\s+/g,' '); }
+function checkGaps(sectionId, part){
+  let sec = document.getElementById(sectionId);
+  let fields = sec.querySelectorAll('.gap input, .gap select');
+  if(sectionId==='s6'){
+    fields = part==='gA'
+      ? sec.querySelectorAll('#pastRegEx input')
+      : sec.querySelectorAll('#pastIrrEx input');
+  }
+  fields.forEach(f=>{
+    const ok = norm(f.value) === norm(f.dataset.a);
+    f.classList.toggle('ok', ok);
+    f.classList.toggle('no', !ok && f.value.trim() !== '');
+    if(!ok && f.value.trim() === ''){ f.classList.remove('ok','no'); }
+  });
+}
+
+/* ---------- Generic MC quiz builder ---------- */
+function buildQuiz(containerId, questions, scoreId){
+  const c = document.getElementById(containerId);
+  let answered = 0, score = 0;
+  questions.forEach((q,qi)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.background = '#fdfefe';
+    card.style.border = '1px solid #d5dbdb';
+    const p = document.createElement('p');
+    p.innerHTML = '<b>' + (qi+1) + '.</b> ' + q.q;
+    card.appendChild(p);
+    let done = false;
+    q.o.forEach((opt,oi)=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = opt;
+      b.addEventListener('click', ()=>{
+        if(done) return;
+        done = true; answered++;
+        if(oi === q.a){ b.classList.add('correct'); score++; }
+        else {
+          b.classList.add('wrong');
+          card.querySelectorAll('.opt')[q.a].classList.add('correct');
+        }
+        if(scoreId && answered === questions.length){
+          document.getElementById(scoreId).textContent =
+            '🏆 Score: ' + score + ' / ' + questions.length +
+            (score === questions.length ? ' — Excellent!' : score >= questions.length*0.7 ? ' — Well done!' : ' — Let\'s review together!');
+        }
+      });
+      card.appendChild(b);
+    });
+    c.appendChild(card);
+  });
+}
+
+/* ---------- Warm-up quiz (last class review) ---------- */
+buildQuiz('warmQuiz', [
+  {q:"\"Next week, I ___ prepare a training schedule.\"", o:["am going to","is going to","are going to"], a:0},
+  {q:"\"Right now, David ___ a meeting with the supplier.\"", o:["is arranging","arrange","arranged"], a:0},
+  {q:"To find out how much something will cost, you ___ costs.", o:["estimate","forecast","meet"], a:0},
+  {q:"To find out how much you will sell next month, you ___ sales.", o:["estimate","forecast","arrange"], a:1},
+  {q:"If you finish a task before the deadline, you ___ the deadline.", o:["meet","miss","forecast"], a:0},
+  {q:"If you don't finish a budget on time, you don't ___ to the deadline.", o:["keep","arrange","estimate"], a:0}
+], 'warmScore');
+
+/* ---------- Phrasal verbs quiz ---------- */
+buildQuiz('pvQuiz', [
+  {q:"I didn't have time to read my emails yesterday. I need to ______ them today.", o:["follow up on","catch up on","carry on with"], a:1},
+  {q:"The supplier didn't answer my email. I'm going to ______ it tomorrow.", o:["catch up on","carry on with","follow up on"], a:2},
+  {q:"Don't stop! Please ______ the meeting — I just need to answer this call.", o:["carry on with","follow up on","catch up on"], a:0}
+]);
+
+/* ---------- Idioms quiz ---------- */
+buildQuiz('idQuiz', [
+  {q:"\"Everything is going well — we will finish on time.\" ➜ We're...", o:["on track","running out of time","catching up"], a:0},
+  {q:"\"I had three hours to finish the report, but at 5pm I still had two pages left.\" ➜ I...", o:["was on track","ran out of time","followed up"], a:1}
+]);
+
+/* ---------- Listening quiz ---------- */
+buildQuiz('listQuiz', [
+  {q:"What did David finish on Friday?", o:["Estimating the costs for the new supplier contract","Preparing the budget","Forecasting sales"], a:0},
+  {q:"Did David meet with the finance team?", o:["No, he didn't have time","Yes, on Thursday afternoon","Yes, but the meeting went badly"], a:1},
+  {q:"What was Anna preparing for next quarter?", o:["A training schedule","A budget","A supplier contract"], a:1},
+  {q:"Why didn't Anna finish the budget?", o:["She ran out of time","She lost the numbers","She was on a different project"], a:0},
+  {q:"What is David going to do this afternoon?", o:["Estimate new costs","Catch up with Lourdes about the training budget","Prepare a report"], a:1},
+  {q:"\"We're on track for the deadline\" means...", o:["We are late","Everything is going as planned","We need more time"], a:1}
+]);
+
+/* ---------- Wrap-up quiz ---------- */
+buildQuiz('wrapQuiz', [
+  {q:"\"Yesterday, I ___ (arrange) a meeting.\"", o:["arrange","arranged","arranging"], a:1},
+  {q:"\"David ___ (send) the report on Friday.\"", o:["sent","send","sended"], a:0},
+  {q:"\"We ___ (meet) the deadline last month.\"", o:["meet","meeted","met"], a:2},
+  {q:"To find out how much something will cost, you ___ costs.", o:["estimate","forecast","follow up"], a:0},
+  {q:"To find out how much you will sell, you ___ sales.", o:["estimate","forecast","keep to"], a:1},
+  {q:"\"I didn't read my emails yesterday — I need to ___ them today.\"", o:["catch up on","follow up on","carry on with"], a:0},
+  {q:"\"The supplier didn't answer — I'm going to ___ tomorrow.\"", o:["catch up on it","follow up on it","carry on with it"], a:1},
+  {q:"\"Everything is going well, we ___ to finish on time.\"", o:["are on track","ran out of time","are behind"], a:0},
+  {q:"\"I had 3 hours but I ___ before I finished.\"", o:["was on track","ran out of time","kept to the budget"], a:1},
+  {q:"\"Please ___ the report — I'll call you back in 10 minutes.\"", o:["carry on with","follow up on","catch up on"], a:0}
+], 'wrapScore');
+</script>
+</body>
+</html>
